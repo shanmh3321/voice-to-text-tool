@@ -1,0 +1,31 @@
+# 语音转文本应用依赖包
+# Voice-to-Text Application Dependencies
+
+# 音频处理
+sounddevice>=0.4.6
+numpy>=1.24.0
+wave
+
+# 键盘和剪贴板
+keyboard>=0.13.5
+pyperclip>=1.8.2
+pyautogui>=0.9.54
+
+# GUI和系统托盘
+pystray>=0.19.5
+Pillow>=10.0.0
+
+# Windows特定
+pywin32>=306
+
+# 通知系统
+plyer>=2.1.0
+
+# HTTP请求
+requests>=2.31.0
+
+# 阿里云语音识别
+dashscope>=1.14.0
+
+# PyInstaller (用于打包)
+pyinstaller>=6.0.0

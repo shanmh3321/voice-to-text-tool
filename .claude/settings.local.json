@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip install:*)",
+      "Bash(pipwin install:*)",
+      "Bash(conda:*)",
+      "WebSearch",
+      "WebFetch(domain:www.cgohlke.com)",
+      "Bash(curl:*)",
+      "Bash(python:*)",
+      "Bash(cmd:*)",
+      "Bash(taskkill:*)",
+      "Bash(dir:*)",
+      "Bash(pyinstaller:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

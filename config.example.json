@@ -1,0 +1,11 @@
+{
+  "_comment": "这是一个配置模板文件，实际使用时请复制为config.json并填入真实配置",
+  "_security_note": "不要将包含真实API密钥的config.json文件提交到版本控制系统",
+  "hotkey": "f1",
+  "api_key": "",
+  "language": "zh",
+  "output_method": "paste",
+  "start_sound": true,
+  "end_sound": true,
+  "sound_volume": 0.5
+}

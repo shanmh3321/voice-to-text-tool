@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>语音转文本 - 设置</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .key-button {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .key-button.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .key-button.pressed {
+            transform: scale(0.95);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.6);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .key-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .connection-line {
+            stroke: #667eea;
+            stroke-width: 3;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .connection-line.active {
+            opacity: 1;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 0.6;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- 页面标题 -->
+        <header class="text-center mb-10 fade-in">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">🎤 语音转文本设置</h1>
+            <p class="text-gray-600">配置您的录音触发键并测试语音识别</p>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- 左侧：按键选择器 -->
+            <div class="bg-white rounded-2xl p-8 shadow-xl fade-in">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6 flex items-center">
+                    <svg class="w-6 h-6 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z">
+                        </path>
+                    </svg>
+                    选择录音触发键
+                </h2>
+
+                <!-- 当前选择显示 -->
+                <div class="mb-6 p-4 bg-indigo-50 rounded-lg">
+                    <div class="flex items-center justify-between mb-2">
+                        <p class="text-sm text-gray-600">当前触发键：</p>
+                        <button id="edit-hotkey-btn"
+                            class="px-3 py-1 text-sm bg-indigo-600 text-white rounded hover:bg-indigo-700 transition-colors">
+                            编辑
+                        </button>
+                    </div>
+                    <p id="current-hotkey-display" class="text-2xl font-bold text-indigo-600">加载中...</p>
+                </div>
+
+                <!-- 交互式按键可视化 -->
+                <div class="relative">
+                    <!-- SVG连接线 -->
+                    <svg class="absolute inset-0 w-full h-full pointer-events-none" style="z-index: 0;">
+                        <line id="line-left-ctrl-left-alt" class="connection-line" x1="25%" y1="50%" x2="75%" y2="50%">
+                        </line>
+                        <line id="line-left-ctrl-right-alt" class="connection-line" x1="25%" y1="50%" x2="75%" y2="80%">
+                        </line>
+                        <line id="line-right-ctrl-left-alt" class="connection-line" x1="75%" y1="50%" x2="25%" y2="50%">
+                        </line>
+                        <line id="line-right-ctrl-right-alt" class="connection-line" x1="75%" y1="50%" x2="75%"
+                            y2="80%"></line>
+                        <line id="line-left-alt-win" class="connection-line" x1="25%" y1="80%" x2="50%" y2="95%"></line>
+                        <line id="line-right-alt-win" class="connection-line" x1="75%" y1="80%" x2="50%" y2="95%">
+                        </line>
+                        <line id="line-left-ctrl-win" class="connection-line" x1="25%" y1="50%" x2="50%" y2="95%">
+                        </line>
+                        <line id="line-right-ctrl-win" class="connection-line" x1="75%" y1="50%" x2="50%" y2="95%">
+                        </line>
+                    </svg>
+
+                    <!-- 按键布局 -->
+                    <div class="space-y-6 relative" style="z-index: 1;">
+                        <!-- 第一行：Ctrl键 -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <button id="key-left-ctrl"
+                                class="key-button bg-white border-2 border-gray-300 rounded-xl p-6 text-center hover:border-indigo-400">
+                                <div class="text-3xl mb-2">⌃</div>
+                                <div class="text-sm font-semibold text-gray-700">左 Ctrl</div>
+                            </button>
+                            <button id="key-right-ctrl"
+                                class="key-button bg-white border-2 border-gray-300 rounded-xl p-6 text-center hover:border-indigo-400">
+                                <div class="text-3xl mb-2">⌃</div>
+                                <div class="text-sm font-semibold text-gray-700">右 Ctrl</div>
+                            </button>
+                        </div>
+
+                        <!-- 第二行：Alt键 -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <button id="key-left-alt"
+                                class="key-button bg-white border-2 border-gray-300 rounded-xl p-6 text-center hover:border-indigo-400">
+                                <div class="text-3xl mb-2">⎇</div>
+                                <div class="text-sm font-semibold text-gray-700">左 Alt</div>
+                            </button>
+                            <button id="key-right-alt"
+                                class="key-button bg-white border-2 border-gray-300 rounded-xl p-6 text-center hover:border-indigo-400">
+                                <div class="text-3xl mb-2">⎇</div>
+                                <div class="text-sm font-semibold text-gray-700">右 Alt</div>
+                            </button>
+                        </div>
+
+                        <!-- 第三行：Win键 -->
+                        <div class="flex justify-center">
+                            <button id="key-win"
+                                class="key-button bg-white border-2 border-gray-300 rounded-xl p-6 text-center hover:border-indigo-400 w-1/2">
+                                <div class="text-3xl mb-2">⊞</div>
+                                <div class="text-sm font-semibold text-gray-700">Win</div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 提示信息 -->
+                <div class="mt-6 p-4 bg-blue-50 rounded-lg">
+                    <p class="text-sm text-blue-800">
+                        💡 <strong>使用方法：</strong><br>
+                        • 点击"编辑"按钮进入编辑模式<br>
+                        • 使用键盘或鼠标选择触发键<br>
+                        • 点击"保存"完成设置
+                    </p>
+                </div>
+
+                <!-- 保存按钮 -->
+                <button id="save-hotkey"
+                    class="mt-6 w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-semibold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all">
+                    保存
+                </button>
+            </div>
+
+            <!-- 右侧：测试区域 -->
+            <div class="space-y-6">
+                <!-- API设置 -->
+                <div class="bg-white rounded-2xl p-8 shadow-xl fade-in">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-6 flex items-center">
+                        <svg class="w-6 h-6 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z">
+                            </path>
+                        </svg>
+                        API 配置
+                    </h2>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">API密钥</label>
+                            <input type="password" id="api-key"
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                placeholder="输入您的API密钥">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">语言</label>
+                            <select id="language-select"
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                                <option value="zh">中文</option>
+                                <option value="en">英文</option>
+                            </select>
+                        </div>
+                        <button id="save-api"
+                            class="w-full bg-green-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-green-700 transition-colors">
+                            保存API设置
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 测试区域 -->
+                <div class="bg-white rounded-2xl p-8 shadow-xl fade-in">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-6 flex items-center">
+                        <svg class="w-6 h-6 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z">
+                            </path>
+                        </svg>
+                        测试语音输入
+                    </h2>
+
+                    <div class="space-y-4">
+
+                        <textarea id="test-input"
+                            class="w-full h-32 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none"
+                            placeholder="按下您设置的触发键开始录音，松开后文字会自动出现在这里..."></textarea>
+
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+
+                            <button id="clear-test" class="text-sm text-gray-600 hover:text-gray-800">清空</button>
+                        </div>
+
+
+                    </div>
+                </div>
+
+                <!-- 统计信息 -->
+                <div class="bg-white rounded-2xl p-8 shadow-xl fade-in">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-6">📊 使用统计</h2>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-center p-4 bg-blue-50 rounded-lg">
+                            <p class="text-sm text-gray-600 mb-1">今日转换</p>
+                            <p id="today-count" class="text-2xl font-bold text-blue-600">0</p>
+                        </div>
+                        <div class="text-center p-4 bg-green-50 rounded-lg">
+                            <p class="text-sm text-gray-600 mb-1">本周转换</p>
+                            <p id="week-count" class="text-2xl font-bold text-green-600">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 消息提示 -->
+        <div id="message-toast" class="fixed bottom-4 right-4 hidden">
+            <div class="bg-white rounded-lg shadow-2xl p-4 flex items-center space-x-3">
+                <div id="toast-icon" class="w-6 h-6"></div>
+                <p id="toast-message" class="text-gray-800"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局状态
+        let selectedKeys = new Set();  // 已选择的键（持久状态）
+        let currentHotkey = '';
+        let pressedKeys = new Set();   // 当前按下的键（临时状态，用于视觉反馈）
+        let isEditingHotkey = false;   // 是否处于编辑模式
+
+        // 键名映射
+        const keyMap = {
+            'left ctrl': 'key-left-ctrl',
+            'right ctrl': 'key-right-ctrl',
+            'left alt': 'key-left-alt',
+            'right alt': 'key-right-alt',
+            'win': 'key-win'
+        };
+
+        const keyNameMap = {
+            'left ctrl': '左Ctrl',
+            'right ctrl': '右Ctrl',
+            'left alt': '左Alt',
+            'right alt': '右Alt',
+            'win': 'Win'
+        };
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function () {
+            loadSettings();
+            loadStatistics();
+            initKeyboardListeners();
+            initButtonListeners();
+        });
+
+        // 加载设置
+        function loadSettings() {
+            fetch('/api/settings')
+                .then(response => response.json())
+                .then(data => {
+                    currentHotkey = data.hotkey || 'left alt';
+                    document.getElementById('current-hotkey-display').textContent = formatHotkey(currentHotkey);
+                    document.getElementById('api-key').value = data.api_key || '';
+                    document.getElementById('language-select').value = data.language || 'zh';
+
+                    // 设置初始选择
+                    const keys = currentHotkey.split('+').map(k => k.trim());
+                    selectedKeys = new Set(keys);
+                    updateSelectedKeysVisual();
+                    
+                    // 初始状态：禁用按键按钮
+                    setKeyButtonsEnabled(false);
+                })
+                .catch(error => {
+                    console.error('加载设置失败:', error);
+                    showToast('加载设置失败', 'error');
+                });
+        }
+
+        // 加载统计
+        function loadStatistics() {
+            fetch('/api/statistics')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('today-count').textContent = data.today.count;
+                    document.getElementById('week-count').textContent = data.week.count;
+                })
+                .catch(error => console.error('加载统计失败:', error));
+        }
+
+        // 初始化键盘监听
+        function initKeyboardListeners() {
+            document.addEventListener('keydown', handleKeyDown);
+            document.addEventListener('keyup', handleKeyUp);
+        }
+
+        // 处理按键按下
+        function handleKeyDown(event) {
+            // 只在编辑模式下处理按键
+            if (!isEditingHotkey) return;
+
+            const key = identifyKey(event);
+            if (!key) return;
+
+            event.preventDefault();
+
+            // 如果键已经在按下状态，忽略（防止重复触发）
+            if (pressedKeys.has(key)) return;
+
+            pressedKeys.add(key);
+            updatePressedKeysVisual();
+            updateConnectionLines();
+        }
+
+        // 处理按键释放
+        function handleKeyUp(event) {
+            // 只在编辑模式下处理按键
+            if (!isEditingHotkey) return;
+
+            const key = identifyKey(event);
+            if (!key) return;
+
+            // 记录刚才按下的键
+            const wasPressed = new Set(pressedKeys);
+            pressedKeys.delete(key);
+
+            // 当所有键都释放后，应用选择
+            if (pressedKeys.size === 0 && wasPressed.size > 0) {
+                applyKeyboardSelection(wasPressed);
+            }
+
+            updatePressedKeysVisual();
+            updateConnectionLines();
+        }
+
+        // 应用键盘选择（键盘释放后调用）
+        function applyKeyboardSelection(keysPressed) {
+            if (keysPressed.size === 0) return;
+            if (keysPressed.size > 2) {
+                showToast('最多只能选择2个键', 'warning');
+                return;
+            }
+
+            // 累加模式：逐个添加/移除键
+            keysPressed.forEach(key => {
+                if (selectedKeys.has(key)) {
+                    // 如果已选中，取消选择
+                    selectedKeys.delete(key);
+                } else {
+                    // 如果未选中，添加选择
+                    if (selectedKeys.size >= 2) {
+                        // 已有2个键，移除最早选择的键（第一个）
+                        const firstKey = Array.from(selectedKeys)[0];
+                        selectedKeys.delete(firstKey);
+                    }
+                    selectedKeys.add(key);
+                }
+            });
+
+            updateSelectedKeysVisual();
+            updateDisplay();
+        }
+
+        // 识别按键
+        function identifyKey(event) {
+            if (event.location === 1) {
+                if (event.key === 'Control') return 'left ctrl';
+                if (event.key === 'Alt') return 'left alt';
+            }
+            if (event.location === 2) {
+                if (event.key === 'Control') return 'right ctrl';
+                if (event.key === 'Alt') return 'right alt';
+            }
+            if (event.key === 'Meta' || event.key.includes('Win')) return 'win';
+            return null;
+        }
+
+        // 更新按下状态的视觉效果（临时高亮）
+        function updatePressedKeysVisual() {
+            // 清除所有按键的pressed状态
+            Object.values(keyMap).forEach(id => {
+                document.getElementById(id).classList.remove('pressed');
+            });
+
+            // 添加pressed状态到当前按下的键
+            pressedKeys.forEach(key => {
+                const elementId = keyMap[key];
+                if (elementId) {
+                    document.getElementById(elementId).classList.add('pressed');
+                }
+            });
+        }
+
+        // 更新选中状态的视觉效果（持久边框）
+        function updateSelectedKeysVisual() {
+            // 清除所有按键的选中边框
+            Object.values(keyMap).forEach(id => {
+                const element = document.getElementById(id);
+                element.style.borderColor = '';
+                element.style.borderWidth = '';
+            });
+
+            // 添加选中边框到已选择的键
+            selectedKeys.forEach(key => {
+                const elementId = keyMap[key];
+                if (elementId) {
+                    const element = document.getElementById(elementId);
+                    element.style.borderColor = '#667eea';
+                    element.style.borderWidth = '3px';
+                }
+            });
+        }
+
+        // 更新连接线
+        function updateConnectionLines() {
+            // 清除所有连接线
+            document.querySelectorAll('.connection-line').forEach(line => {
+                line.classList.remove('active');
+            });
+
+            // 显示当前按下的键的连接线
+            if (pressedKeys.size === 2) {
+                const keys = Array.from(pressedKeys).sort().join('-');
+                const lineId = 'line-' + keys;
+                const line = document.getElementById(lineId);
+                if (line) {
+                    line.classList.add('active');
+                }
+            }
+
+            // 也显示已选择的键的连接线（如果有2个键）
+            if (selectedKeys.size === 2 && pressedKeys.size === 0) {
+                const keys = Array.from(selectedKeys).sort().join('-');
+                const lineId = 'line-' + keys;
+                const line = document.getElementById(lineId);
+                if (line) {
+                    line.classList.add('active');
+                }
+            }
+        }
+
+        // 启用/禁用按键按钮
+        function setKeyButtonsEnabled(enabled) {
+            Object.values(keyMap).forEach(id => {
+                const element = document.getElementById(id);
+                if (enabled) {
+                    element.classList.remove('disabled');
+                } else {
+                    element.classList.add('disabled');
+                }
+            });
+        }
+
+        // 更新显示
+        function updateDisplay() {
+            const hotkey = Array.from(selectedKeys).sort().join('+');
+            document.getElementById('current-hotkey-display').textContent =
+                hotkey ? formatHotkey(hotkey) : '未选择';
+        }
+
+        // 格式化热键显示
+        function formatHotkey(hotkey) {
+            if (!hotkey) return '未选择';
+            const keys = hotkey.split('+');
+            return keys.map(key => keyNameMap[key.trim()] || key).join(' + ');
+        }
+
+        // 初始化按钮监听
+        function initButtonListeners() {
+            // 编辑按钮
+            document.getElementById('edit-hotkey-btn').addEventListener('click', function () {
+                isEditingHotkey = !isEditingHotkey;
+
+                if (isEditingHotkey) {
+                    // 进入编辑模式
+                    this.textContent = '取消编辑';
+                    this.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+                    this.classList.add('bg-gray-600', 'hover:bg-gray-700');
+
+                    // 启用按键按钮
+                    setKeyButtonsEnabled(true);
+
+                    showToast('编辑模式已启用，可以使用键盘或鼠标选择触发键', 'info');
+                } else {
+                    // 退出编辑模式
+                    this.textContent = '编辑';
+                    this.classList.remove('bg-gray-600', 'hover:bg-gray-700');
+                    this.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+
+                    // 禁用按键按钮
+                    setKeyButtonsEnabled(false);
+
+                    showToast('已退出编辑模式', 'info');
+                }
+            });
+
+            // 按键按钮点击 - 与键盘行为一致
+            Object.entries(keyMap).forEach(([key, id]) => {
+                document.getElementById(id).addEventListener('click', function () {
+                    // 切换选择
+                    if (selectedKeys.has(key)) {
+                        // 如果是单键，直接取消
+                        if (selectedKeys.size === 1) {
+                            selectedKeys.delete(key);
+                        } else {
+                            // 如果是组合键，移除这个键
+                            selectedKeys.delete(key);
+                        }
+                    } else {
+                        // 添加键
+                        if (selectedKeys.size >= 2) {
+                            showToast('最多只能选择2个键', 'warning');
+                            return;
+                        }
+                        selectedKeys.add(key);
+                    }
+
+                    updateSelectedKeysVisual();
+                    updateDisplay();
+                    updateConnectionLines();
+                });
+            });
+
+            // 保存触发键
+            document.getElementById('save-hotkey').addEventListener('click', function () {
+                if (selectedKeys.size === 0) {
+                    showToast('请先选择触发键', 'warning');
+                    return;
+                }
+
+                const hotkey = Array.from(selectedKeys).sort().join('+');
+                saveSettings({ hotkey });
+
+                // 保存后退出编辑模式
+                isEditingHotkey = false;
+                const editBtn = document.getElementById('edit-hotkey-btn');
+                editBtn.textContent = '编辑';
+                editBtn.classList.remove('bg-gray-600', 'hover:bg-gray-700');
+                editBtn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+                
+                // 禁用按键按钮
+                setKeyButtonsEnabled(false);
+            });
+
+            // 保存API设置
+            document.getElementById('save-api').addEventListener('click', function () {
+                const settings = {
+                    api_key: document.getElementById('api-key').value,
+                    language: document.getElementById('language-select').value
+                };
+                saveSettings(settings);
+            });
+
+            // 清空测试输入
+            document.getElementById('clear-test').addEventListener('click', function () {
+                document.getElementById('test-input').value = '';
+            });
+        }
+
+        // 保存设置
+        function saveSettings(settings) {
+            fetch('/api/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(settings)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('设置已保存', 'success');
+                        if (settings.hotkey) {
+                            currentHotkey = settings.hotkey;
+                        }
+                    } else {
+                        showToast(data.error || '保存失败', 'error');
+                    }
+                })
+                .catch(error => {
+                    showToast('保存失败: ' + error.message, 'error');
+                });
+        }
+
+        // 显示提示消息
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('message-toast');
+            const icon = document.getElementById('toast-icon');
+            const msg = document.getElementById('toast-message');
+
+            const icons = {
+                success: '✓',
+                error: '✗',
+                warning: '⚠',
+                info: 'ℹ'
+            };
+
+            const colors = {
+                success: 'text-green-600',
+                error: 'text-red-600',
+                warning: 'text-yellow-600',
+                info: 'text-blue-600'
+            };
+
+            icon.textContent = icons[type] || icons.info;
+            icon.className = 'w-6 h-6 ' + (colors[type] || colors.info);
+            msg.textContent = message;
+
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+    </script>
+</body>
+
+</html>
